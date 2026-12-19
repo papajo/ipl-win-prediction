@@ -15,6 +15,7 @@ import { MODEL, winProbability } from "@/lib/predict";
 import { SCENARIOS, scenarioId, type Scenario } from "@/lib/scenarios";
 import { createLocalStore, type RoundRecord, type ScoreStore } from "@/lib/score-store";
 import { teamCode } from "@/lib/teams";
+import CoachPanel from "./CoachPanel";
 import EndScreen from "./EndScreen";
 import HowTo from "./HowTo";
 import Standings from "./Standings";
@@ -233,6 +234,8 @@ export default function Game() {
               sliderRef={sliderRef}
             />
           </section>
+
+          {phase === "guess" && <CoachPanel key={scenarioId(chase)} scenario={chase} bat={bat} bowl={bowl} />}
 
           <RoundMetaPhone stats={stats} />
         </main>
