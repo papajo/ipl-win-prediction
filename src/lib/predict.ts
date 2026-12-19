@@ -50,14 +50,26 @@ export const MODEL = modelJson as unknown as ModelParams & {
   };
 };
 
-/** Same feature engineering as the kit's train.py (balls counted as deliveries bowled). */
+const TEAM_ALIASES: Record<string, string> = {
+  "Delhi Daredevils": "Delhi Capitals",
+  "Kings XI Punjab": "Punjab Kings",
+  "Royal Challengers Bengaluru": "Royal Challengers Bangalore",
+  "Deccan Chargers": "Sunrisers Hyderabad",
+  "Rising Pune Supergiants": "Rising Pune Supergiant",
+};
+
+const CITY_ALIASES: Record<string, string> = {
+  Bangalore: "Bengaluru",
+};
+
+/** Same feature engineering as scripts/export_2026.py (legal deliveries only). */
 export function toFeatures(s: ChaseState): Features {
   const ballsBowled = 120 - s.balls_left;
   const runsLeft = s.target - s.score;
   return {
-    batting_team: s.batting_team,
-    bowling_team: s.bowling_team,
-    city: s.city,
+    batting_team: TEAM_ALIASES[s.batting_team] ?? s.batting_team,
+    bowling_team: TEAM_ALIASES[s.bowling_team] ?? s.bowling_team,
+    city: CITY_ALIASES[s.city] ?? s.city,
     runs_left: runsLeft,
     balls_left: s.balls_left,
     wickets_left: 10 - s.wickets_fallen,

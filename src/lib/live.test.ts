@@ -25,7 +25,8 @@ describe("evaluateLiveChase", () => {
       balls_left: 60,
     });
     expect(res.status).toBe("in_progress");
-    expect(res.percent).toBe(76);
+    expect(res.percent).toBeGreaterThan(50);
+    expect(res.percent).toBeLessThan(100);
     expect(res.runsLeft).toBe(90);
     expect(res.unseenInputs).toEqual([]);
   });
@@ -56,7 +57,7 @@ describe("evaluateLiveChase", () => {
     expect(lost.percent).toBe(0);
   });
 
-  it("flags post-2019 teams as unseen without failing", () => {
+  it("supports modern teams (GT, LSG) directly in the 2008-2026 model", () => {
     const res = evaluateLiveChase({
       batting_team: "Gujarat Titans",
       bowling_team: "Lucknow Super Giants",
@@ -67,8 +68,22 @@ describe("evaluateLiveChase", () => {
       balls_left: 60,
     });
     expect(res.status).toBe("in_progress");
-    expect(res.unseenInputs).toEqual(["Gujarat Titans", "Lucknow Super Giants"]);
+    expect(res.unseenInputs).toEqual([]);
     expect(res.percent).toBeGreaterThan(0);
     expect(res.percent).toBeLessThan(100);
+  });
+
+  it("flags truly unknown inputs without failing", () => {
+    const res = evaluateLiveChase({
+      batting_team: "Gujarat Titans",
+      bowling_team: "Lucknow Super Giants",
+      city: "Atlantis",
+      target: 180,
+      score: 90,
+      wickets_fallen: 2,
+      balls_left: 60,
+    });
+    expect(res.status).toBe("in_progress");
+    expect(res.unseenInputs).toEqual(["Atlantis"]);
   });
 });

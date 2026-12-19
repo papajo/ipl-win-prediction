@@ -7,16 +7,7 @@ import { MODEL } from "@/lib/predict";
 import { teamCode } from "@/lib/teams";
 import type { LiveMatch } from "@/app/api/live/route";
 
-const MODERN_TEAMS = [
-  "Gujarat Titans",
-  "Lucknow Super Giants",
-  "Punjab Kings",
-  "Royal Challengers Bengaluru",
-];
-
-const ALL_TEAMS = Array.from(
-  new Set([...MODEL.categories.batting_team.filter((t): t is string => Boolean(t)), ...MODERN_TEAMS]),
-).sort();
+const ALL_TEAMS = MODEL.categories.batting_team.filter((t): t is string => Boolean(t)).sort();
 
 const ALL_CITIES = MODEL.categories.city.filter((c): c is string => Boolean(c));
 
@@ -265,7 +256,7 @@ export default function LiveCheck() {
             </div>
             {evalResult.unseenInputs.length > 0 && (
               <p className="live-warn">
-                Not in 2008–2019 training set ({evalResult.unseenInputs.join(", ")}) — treated as neutral
+                Not in 2008–2026 training set ({evalResult.unseenInputs.join(", ")}) — treated as neutral
                 baseline category.
               </p>
             )}

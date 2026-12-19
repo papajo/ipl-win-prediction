@@ -14,7 +14,7 @@ export default function HowTo() {
         <span>Closer to what happened? Your point.</span>
       </div>
       <p className="how-note">
-        Real snapshots from IPL 2008–2019, team names as they were then. Just for fun and learning.
+        Real snapshots from IPL 2008–2026, legal deliveries only. Just for fun and learning.
       </p>
     </section>
   );
