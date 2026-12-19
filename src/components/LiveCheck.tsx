@@ -13,13 +13,34 @@ const ALL_CITIES = MODEL.categories.city.filter((c): c is string => Boolean(c));
 
 const ACCURACY = `${(Math.round(MODEL.metrics.accuracy * 1000) / 10).toFixed(1)}%`;
 
+const BYOK_STORAGE_KEY = "ipl-game:byok-cricketdata";
+
 interface LiveApiResponse {
   configured: boolean;
-  cached?: boolean;
+  source?: "byok" | "site" | "none";
   fetchedAt?: string | null;
   matches: LiveMatch[];
   note?: string;
   error?: string;
+}
+
+function readStoredKey(): string {
+  if (typeof window === "undefined") return "";
+  try {
+    return window.localStorage.getItem(BYOK_STORAGE_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+function writeStoredKey(key: string) {
+  if (typeof window === "undefined") return;
+  try {
+    if (key) window.localStorage.setItem(BYOK_STORAGE_KEY, key);
+    else window.localStorage.removeItem(BYOK_STORAGE_KEY);
+  } catch {
+    /* private mode / unavailable storage */
+  }
 }
 
 export default function LiveCheck() {
@@ -33,6 +54,9 @@ export default function LiveCheck() {
 
   const [feed, setFeed] = useState<LiveApiResponse | null>(null);
   const [feedLoading, setFeedLoading] = useState(false);
+  const [byokOpen, setByokOpen] = useState(false);
+  const [byokDraft, setByokDraft] = useState("");
+  const [byokSaved, setByokSaved] = useState("");
 
   const ballsBowled = useMemo(() => {
     const parsed = Number.parseFloat(oversInput);
@@ -56,10 +80,12 @@ export default function LiveCheck() {
     [batting, bowling, city, target, score, wickets, ballsLeft],
   );
 
-  async function loadLiveFeed() {
+  async function fetchLiveFeed(keyOverride?: string) {
     setFeedLoading(true);
+    const key = keyOverride !== undefined ? keyOverride : byokSaved;
+    const headers: HeadersInit = key ? { "x-cricketdata-api-key": key } : {};
     try {
-      const res = await fetch("/api/live");
+      const res = await fetch("/api/live", { headers });
       const data = (await res.json()) as LiveApiResponse;
       setFeed(data);
     } catch {
@@ -69,12 +95,33 @@ export default function LiveCheck() {
     }
   }
 
+  function saveByokKey() {
+    const cleaned = byokDraft.trim();
+    setByokSaved(cleaned);
+    writeStoredKey(cleaned);
+    void fetchLiveFeed(cleaned);
+  }
+
+  function clearByokKey() {
+    setByokDraft("");
+    setByokSaved("");
+    writeStoredKey("");
+    void fetchLiveFeed("");
+  }
+
   useEffect(() => {
     let active = true;
-    fetch("/api/live")
+    const stored = readStoredKey();
+    const headers: HeadersInit = stored ? { "x-cricketdata-api-key": stored } : {};
+    fetch("/api/live", { headers })
       .then((res) => res.json() as Promise<LiveApiResponse>)
       .then((data) => {
-        if (active) setFeed(data);
+        if (!active) return;
+        if (stored) {
+          setByokSaved(stored);
+          setByokDraft(stored);
+        }
+        setFeed(data);
       })
       .catch(() => {
         if (active) setFeed({ configured: false, matches: [], error: "Could not reach /api/live." });
@@ -267,16 +314,64 @@ export default function LiveCheck() {
           <div className="live-feed-hd">
             <div>
               <h2 id="live-feed-h">
-                Live IPL Feed <span className="badge">CricketData.org · optional</span>
+                Live IPL Feed{" "}
+                <span className="badge">
+                  {feed?.source === "byok"
+                    ? "Your key (BYOK)"
+                    : feed?.source === "site"
+                      ? "Site key · cached 3 min"
+                      : "CricketData.org · optional"}
+                </span>
               </h2>
               <p className="muted small">
-                Cached server-side for 3 minutes to stay within the 100 hits/day free tier.
+                Site key is edge-cached for 3 minutes. Or use your own free key (100 hits/day) stored only in this browser.
               </p>
             </div>
-            <button type="button" className="btn-o" onClick={loadLiveFeed} disabled={feedLoading}>
-              {feedLoading ? "Checking…" : "Refresh feed"}
-            </button>
+            <div className="live-feed-actions">
+              <button
+                type="button"
+                className={`btn-o ${byokOpen ? "is-open" : ""}`}
+                onClick={() => setByokOpen((v) => !v)}
+              >
+                {byokSaved ? "Manage key" : "Use your own key"}
+              </button>
+              <button type="button" className="btn-o" onClick={() => fetchLiveFeed()} disabled={feedLoading}>
+                {feedLoading ? "Checking…" : "Refresh feed"}
+              </button>
+            </div>
           </div>
+
+          {byokOpen && (
+            <div className="byok-box">
+              <label className="field">
+                <span>Your CricketData.org API key (saved only in this browser)</span>
+                <input
+                  type="password"
+                  autoComplete="off"
+                  placeholder="Paste API key…"
+                  value={byokDraft}
+                  onChange={(e) => setByokDraft(e.target.value)}
+                />
+              </label>
+              <div className="byok-actions">
+                <button type="button" className="btn-y live-load-btn" onClick={saveByokKey}>
+                  Save &amp; refresh
+                </button>
+                {byokSaved && (
+                  <button type="button" className="btn-o live-load-btn" onClick={clearByokKey}>
+                    Clear key
+                  </button>
+                )}
+              </div>
+              <p className="muted small">
+                Free key at{" "}
+                <a href="https://cricketdata.org/" target="_blank" rel="noreferrer">
+                  cricketdata.org
+                </a>{" "}
+                (100 hits/day). Sent as a request header to <code>/api/live</code> and never cached on the shared CDN or logged.
+              </p>
+            </div>
+          )}
 
           {!feed && <p className="muted small">Checking live feed status…</p>}
           {feed && !feed.configured && (

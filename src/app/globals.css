@@ -1116,6 +1116,33 @@ a {
 .live-feed-hd h2 {
   font: 700 16px var(--sans);
 }
+.live-feed-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.live-feed-actions .btn-o.is-open {
+  background: var(--ink);
+  color: #fff;
+}
+.byok-box {
+  background: var(--page);
+  border: 1.5px solid var(--line2);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  display: grid;
+  gap: 10px;
+}
+.byok-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.byok-box code {
+  font-family: var(--mono-f);
+  font-size: 11px;
+}
 .live-note {
   font-size: 13px;
   color: var(--soft);

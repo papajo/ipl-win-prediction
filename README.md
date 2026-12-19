@@ -33,7 +33,8 @@ Open [http://localhost:3000](http://localhost:3000).
 Want to check a live IPL chase during the season? Open **`/live`**:
 
 - **Manual Live Check (default, zero API keys):** enter any 2nd-innings chase (`batting`, `bowling`, `city`, `target`, `score`, `wickets`, `overs`) to get the model's instant win %. All 14 franchises from 2008–2026 (including `GT`, `LSG`, `PBKS`, `DC`, `RCB`) are trained directly in `model.json`, with legacy names aliased cleanly in `src/lib/predict.ts`.
-- **Optional live feed (`/api/live`):** set `CRICKETDATA_API_KEY` in `.env.local` to pull live T20/IPL matches from [CricketData.org](https://cricketdata.org/). Because the free tier allows **100 hits/day**, responses are cached server-side for **3 minutes**. When no key is set, `/api/live` returns `{ configured: false }` and the manual calculator stays fully usable.
+- **Optional live feed (`/api/live`):** set `CRICKETDATA_API_KEY` in `.env.local` (or Vercel Environment Variables) to pull live T20/IPL matches from [CricketData.org](https://cricketdata.org/). Site-key responses are **edge-cached for 3 minutes** (`s-maxage=180, stale-while-revalidate=60`) to protect the 100 hits/day free tier across all visitors.
+- **Bring Your Own Key (BYOK):** visitors can also click **Use your own key** on `/live` to paste their own free CricketData.org key (stored only in `localStorage`, sent via `x-cricketdata-api-key` header, and never cached on the shared CDN or logged).
 
 ## Regenerating the model & scenarios JSON
 

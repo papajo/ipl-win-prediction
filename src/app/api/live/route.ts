@@ -1,12 +1,15 @@
 import { NextResponse } from "next/server";
 
 /**
- * Optional server-side proxy for CricketData.org (CricAPI) live matches.
+ * Server-side proxy for CricketData.org (CricAPI) live matches.
  *
- * - Set `CRICKETDATA_API_KEY` in `.env.local` (or hosting env) to enable live feed.
- * - Free tier allows 100 hits/day, so responses are cached in memory for 3 minutes.
- * - When no key is configured, returns `{ configured: false, matches: [] }` so the
- *   UI stays fully usable with manual Live Check mode.
+ * Key resolution order:
+ *  1. Optional BYOK header `x-cricketdata-api-key` (never cached on shared CDN, never stored).
+ *  2. Site env var `CRICKETDATA_API_KEY` (shared edge cache for 3 min to protect the
+ *     100 hits/day free tier across all visitors).
+ *
+ * When neither key is available, returns `{ configured: false, matches: [] }` so manual
+ * Live Check stays fully usable.
  */
 
 export interface LiveMatchScore {
@@ -39,8 +42,8 @@ interface CricApiMatch {
   matchType?: string;
 }
 
-const CACHE_TTL_MS = 180_000; // 3 minutes (gentle on 100 hits/day free tier)
-let cache: { fetchedAt: number; payload: { configured: true; cached: boolean; fetchedAt: string; matches: LiveMatch[] } } | null = null;
+const CACHE_SECONDS = 180; // 3 minutes (gentle on 100 hits/day free tier)
+const SHARED_CACHE_HEADER = `public, s-maxage=${CACHE_SECONDS}, stale-while-revalidate=60`;
 
 function isIplMatch(m: CricApiMatch): boolean {
   const name = (m.name ?? "").toLowerCase();
@@ -68,38 +71,56 @@ function normalizeMatch(m: CricApiMatch): LiveMatch {
   };
 }
 
-export async function GET() {
-  const apiKey = process.env.CRICKETDATA_API_KEY?.trim();
-  if (!apiKey) {
-    return NextResponse.json({
-      configured: false,
-      cached: false,
-      fetchedAt: null,
-      matches: [] as LiveMatch[],
-      note: "Set CRICKETDATA_API_KEY in .env.local to pull live IPL scores (free tier: 100 hits/day, cached for 3 min). Manual Live Check works without a key.",
-    });
-  }
+export async function GET(req: Request) {
+  const userKey = req.headers.get("x-cricketdata-api-key")?.trim() || "";
+  const siteKey = process.env.CRICKETDATA_API_KEY?.trim() || "";
+  const usingUserKey = Boolean(userKey);
+  const apiKey = userKey || siteKey;
 
-  const now = Date.now();
-  if (cache && now - cache.fetchedAt < CACHE_TTL_MS) {
-    return NextResponse.json({ ...cache.payload, cached: true });
+  if (!apiKey) {
+    return NextResponse.json(
+      {
+        configured: false,
+        source: "none",
+        fetchedAt: null,
+        matches: [] as LiveMatch[],
+        note: "Set CRICKETDATA_API_KEY on the server or paste your own free CricketData.org key below. Manual Live Check always works without a key.",
+      },
+      { headers: { "Cache-Control": "no-store" } },
+    );
   }
 
   try {
     const url = `https://api.cricapi.com/v1/currentMatches?apikey=${encodeURIComponent(apiKey)}&offset=0`;
-    const res = await fetch(url, { cache: "no-store" });
+    const res = await fetch(
+      url,
+      usingUserKey ? { cache: "no-store" } : { next: { revalidate: CACHE_SECONDS } },
+    );
+
     if (!res.ok) {
       return NextResponse.json(
-        { configured: true, cached: false, fetchedAt: null, matches: [], error: `Upstream returned HTTP ${res.status}` },
-        { status: 502 },
+        {
+          configured: true,
+          source: usingUserKey ? "byok" : "site",
+          fetchedAt: null,
+          matches: [],
+          error: `Upstream returned HTTP ${res.status}`,
+        },
+        { status: 502, headers: { "Cache-Control": "no-store" } },
       );
     }
 
     const json = (await res.json()) as { status?: string; reason?: string; data?: CricApiMatch[] };
     if (json.status !== "success" || !Array.isArray(json.data)) {
       return NextResponse.json(
-        { configured: true, cached: false, fetchedAt: null, matches: [], error: json.reason ?? "Unexpected response from CricketData API." },
-        { status: 502 },
+        {
+          configured: true,
+          source: usingUserKey ? "byok" : "site",
+          fetchedAt: null,
+          matches: [],
+          error: json.reason ?? "Unexpected response from CricketData API.",
+        },
+        { status: 502, headers: { "Cache-Control": "no-store" } },
       );
     }
 
@@ -107,18 +128,29 @@ export async function GET() {
     const ipl = all.filter(isIplMatch);
     const chosen = (ipl.length > 0 ? ipl : all).slice(0, 6).map(normalizeMatch);
 
-    const payload = {
-      configured: true as const,
-      cached: false,
-      fetchedAt: new Date(now).toISOString(),
-      matches: chosen,
-    };
-    cache = { fetchedAt: now, payload };
-    return NextResponse.json(payload);
+    return NextResponse.json(
+      {
+        configured: true as const,
+        source: usingUserKey ? "byok" : "site",
+        fetchedAt: new Date().toISOString(),
+        matches: chosen,
+      },
+      {
+        headers: {
+          "Cache-Control": usingUserKey ? "no-store" : SHARED_CACHE_HEADER,
+        },
+      },
+    );
   } catch {
     return NextResponse.json(
-      { configured: true, cached: false, fetchedAt: null, matches: [], error: "Could not reach CricketData API." },
-      { status: 502 },
+      {
+        configured: true,
+        source: usingUserKey ? "byok" : "site",
+        fetchedAt: null,
+        matches: [],
+        error: "Could not reach CricketData API.",
+      },
+      { status: 502, headers: { "Cache-Control": "no-store" } },
     );
   }
 }
