@@ -880,12 +880,12 @@ a {
     margin-top: 4px;
   }
   .balls {
-    gap: 5px;
+    gap: 4px;
   }
   .bt {
-    width: 30px;
-    height: 30px;
-    font-size: 14px;
+    width: 29px;
+    height: 29px;
+    font-size: 13px;
   }
   .bl {
     display: none;
@@ -949,6 +949,9 @@ a {
     font-size: 19px;
     top: -2px;
   }
+  .stamp.raised {
+    top: -38px;
+  }
   .stamp.win {
     right: 0;
   }
@@ -980,6 +983,7 @@ a {
   .tbl {
     margin-top: 18px;
     padding: 10px 12px;
+    overflow-x: auto;
   }
   .tr {
     grid-template-columns: 18px 1fr 44px 52px 44px 44px;
