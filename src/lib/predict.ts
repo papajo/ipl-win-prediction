@@ -102,3 +102,54 @@ export function predictProba(features: Features, params: ModelParams = MODEL): n
 export function winProbability(s: ChaseState): number {
   return predictProba(toFeatures(s));
 }
+
+export interface FeatureContribution {
+  key: string;
+  label: string;
+  /** Contribution in log-odds units (> 0 favors chasing team, < 0 favors bowling team). */
+  impact: number;
+}
+
+const NUMERIC_LABELS: Record<NumericColumn, (s: ChaseState, f: Features) => string> = {
+  runs_left: (_, f) => `Runs left (${f.runs_left})`,
+  balls_left: (_, f) => `Balls left (${f.balls_left})`,
+  wickets_left: (_, f) => `Wickets in hand (${f.wickets_left})`,
+  target: (s) => `Target (${s.target})`,
+  current_run_rate: (_, f) => `Current run rate (${f.current_run_rate.toFixed(1)})`,
+  required_run_rate: (_, f) => `Required rate (${f.required_run_rate.toFixed(1)})`,
+};
+
+/** Exact log-odds breakdown of what drove the logistic regression prediction. */
+export function explainPrediction(
+  s: ChaseState,
+  params: ModelParams = MODEL,
+): FeatureContribution[] {
+  const features = toFeatures(s);
+  const out: FeatureContribution[] = [];
+  let i = 0;
+
+  for (const col of params.categorical) {
+    const cats = params.categories[col];
+    let impact = 0;
+    for (const cat of cats) {
+      if (cat === features[col]) impact = params.coefficients[i];
+      i++;
+    }
+    const label =
+      col === "batting_team"
+        ? `Chasing team (${features.batting_team})`
+        : col === "bowling_team"
+          ? `Bowling team (${features.bowling_team})`
+          : `City (${features.city})`;
+    out.push({ key: col, label, impact });
+  }
+
+  for (const col of params.numeric) {
+    const x = (features[col] - params.scaler.mean[col]) / params.scaler.scale[col];
+    const impact = x * params.coefficients[i];
+    out.push({ key: col, label: NUMERIC_LABELS[col](s, features), impact });
+    i++;
+  }
+
+  return out.sort((a, b) => Math.abs(b.impact) - Math.abs(a.impact));
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MODEL, predictProba, toFeatures, winProbability } from "./predict";
+import { explainPrediction, MODEL, predictProba, toFeatures, winProbability } from "./predict";
 import { SCENARIOS } from "./scenarios";
 import fixtures from "./sanity-fixtures.json";
 import { TEAM_CODES } from "./teams";
@@ -39,5 +39,14 @@ describe("TypeScript predictor matches the Python pipeline", () => {
     for (const t of [...MODEL.categories.batting_team, ...MODEL.categories.bowling_team]) {
       expect(TEAM_CODES[t as string], String(t)).toBeTruthy();
     }
+  });
+
+  it("explainPrediction impacts sum back to the exact model probability", () => {
+    const s = SCENARIOS[0];
+    const contributions = explainPrediction(s);
+    const z = MODEL.intercept + contributions.reduce((a, c) => a + c.impact, 0);
+    const p = 1 / (1 + Math.exp(-z));
+    expect(Math.abs(p - s.model_prob)).toBeLessThan(1e-6);
+    expect(contributions.length).toBe(9);
   });
 });

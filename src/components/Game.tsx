@@ -18,6 +18,7 @@ import { teamCode } from "@/lib/teams";
 import CoachPanel from "./CoachPanel";
 import EndScreen from "./EndScreen";
 import HowTo from "./HowTo";
+import RevealExplain from "./RevealExplain";
 import Standings from "./Standings";
 
 type Phase = "guess" | "reveal" | "done";
@@ -236,6 +237,9 @@ export default function Game() {
           </section>
 
           {phase === "guess" && <CoachPanel key={scenarioId(chase)} scenario={chase} bat={bat} bowl={bowl} />}
+          {phase === "reveal" && result && (
+            <RevealExplain key={`ex-${scenarioId(chase)}`} scenario={chase} result={result} bat={bat} bowl={bowl} />
+          )}
 
           <RoundMetaPhone stats={stats} />
         </main>

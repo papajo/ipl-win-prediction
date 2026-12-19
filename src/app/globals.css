@@ -513,12 +513,12 @@ a {
   background: var(--red-bg);
 }
 .stamp.win.raised {
-  right: 84px;
-  top: -18px;
+  right: 0;
+  top: -76px;
 }
 .stamp.loss.raised {
-  left: 84px;
-  top: -18px;
+  left: 0;
+  top: -76px;
 }
 .ends {
   display: flex;
@@ -955,12 +955,12 @@ a {
     top: -2px;
   }
   .stamp.win.raised {
-    right: 68px;
-    top: -16px;
+    right: 0;
+    top: -68px;
   }
   .stamp.loss.raised {
-    left: 68px;
-    top: -16px;
+    left: 0;
+    top: -68px;
   }
   .stamp.win {
     right: 0;
@@ -1411,5 +1411,112 @@ a {
   .coach-baselines,
   .coach-stats-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- reveal explanation card ---------- */
+.explain-wrap {
+  margin-top: 10px;
+}
+.explain-toggle {
+  padding: 8px 14px;
+  font-size: 13px;
+  border-radius: 999px;
+}
+.explain-toggle.is-open {
+  background: var(--ink);
+  color: #fff;
+}
+.explain-card {
+  margin-top: 10px;
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  padding: 14px 18px;
+}
+.explain-hd {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.explain-k {
+  font: 700 11px var(--mono-f);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.explain-badge {
+  font: 700 11px var(--sans);
+  background: var(--yellow);
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  padding: 2px 9px;
+}
+.explain-summary {
+  margin-top: 6px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.explain-list {
+  list-style: none;
+  margin-top: 12px;
+  display: grid;
+  gap: 8px;
+}
+.explain-row {
+  display: grid;
+  grid-template-columns: 190px 1fr 68px;
+  gap: 10px;
+  align-items: center;
+  font-size: 13px;
+}
+.explain-label {
+  color: var(--grey);
+  font-weight: 500;
+}
+.explain-track {
+  height: 10px;
+  background: var(--page);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.explain-bar {
+  height: 100%;
+  border-radius: 999px;
+}
+.explain-bar.pos {
+  background: var(--green);
+}
+.explain-bar.neg {
+  background: var(--red);
+}
+.explain-dir {
+  font-size: 11px;
+  font-weight: 700;
+  text-align: right;
+  white-space: nowrap;
+}
+.explain-dir.pos {
+  color: var(--green);
+}
+.explain-dir.neg {
+  color: var(--red);
+}
+.explain-foot {
+  margin-top: 10px;
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+@media (max-width: 640px) {
+  .explain-row {
+    grid-template-columns: 1fr 56px;
+  }
+  .explain-track {
+    grid-column: 1 / -1;
+    order: 3;
   }
 }
