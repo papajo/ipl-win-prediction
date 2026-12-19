@@ -240,6 +240,7 @@ a {
 .strip .ov {
   font: 500 13px var(--sans);
   color: #9a9a9a;
+  white-space: nowrap;
 }
 .tc {
   font: 700 12px var(--sans);
@@ -510,6 +511,9 @@ a {
   rotate: 7deg;
   color: var(--red);
   background: var(--red-bg);
+}
+.stamp.raised {
+  top: -42px;
 }
 .ends {
   display: flex;
@@ -835,6 +839,12 @@ a {
   }
   .side {
     margin-top: 8px;
+  }
+  .tr {
+    grid-template-columns: 28px 1fr repeat(4, minmax(56px, 84px));
+  }
+  .strip {
+    grid-template-columns: 1.8fr repeat(4, 1fr);
   }
 }
 

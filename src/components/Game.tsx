@@ -32,7 +32,7 @@ const store: ScoreStore = createLocalStore();
 /** Matches the CSS reveal timeline (see .reveal-* animation delays in globals.css). */
 const REVEAL_MS = 1900;
 
-const ACCURACY = `${(MODEL.metrics.accuracy * 100).toFixed(1)}%`;
+const ACCURACY = `${(Math.round(MODEL.metrics.accuracy * 1000) / 10).toFixed(1)}%`;
 
 export default function Game() {
   // Each round is a random deck and scores live in this browser, so skip the server render.
@@ -353,6 +353,11 @@ function Bar({
 }) {
   const modelPos = result ? result.model : 0;
   const close = result ? Math.abs(result.guess - result.model) < 9 : false;
+  const stampNear = result
+    ? result.truth === 100
+      ? Math.max(result.guess, result.model) > 78
+      : Math.min(result.guess, result.model) < 22
+    : false;
   return (
     <div className="bar" style={{ "--p": guess } as React.CSSProperties}>
       <div className="scale">
@@ -365,7 +370,7 @@ function Bar({
               You<b>{result.guess}%</b>▼
             </div>
             <div
-              className={`stamp reveal-stamp ${result.truth === 100 ? "win" : "loss"}`}
+              className={`stamp reveal-stamp ${result.truth === 100 ? "win" : "loss"} ${stampNear ? "raised" : ""}`}
               aria-hidden="true"
             >
               {result.truth === 100 ? "Chased it ✓" : "Fell short ✗"}
