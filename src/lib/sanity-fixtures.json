@@ -1,0 +1,50 @@
+[
+  {
+    "label": "Comfortable chase: MI 90/3 after 10 overs, target 180, Mumbai",
+    "batting_team": "Mumbai Indians",
+    "bowling_team": "Chennai Super Kings",
+    "city": "Mumbai",
+    "target": 180,
+    "score": 90,
+    "wickets_fallen": 3,
+    "balls_left": 60,
+    "runs_left": 90,
+    "model_prob": 0.7621516166937871
+  },
+  {
+    "label": "Hard chase: MI 60/6 after 10 overs, target 200, Mumbai",
+    "batting_team": "Mumbai Indians",
+    "bowling_team": "Chennai Super Kings",
+    "city": "Mumbai",
+    "target": 200,
+    "score": 60,
+    "wickets_fallen": 6,
+    "balls_left": 60,
+    "runs_left": 140,
+    "model_prob": 0.018477348461974307
+  },
+  {
+    "label": "Nearly home: MI 170/4 after 18 overs, target 180, Mumbai",
+    "batting_team": "Mumbai Indians",
+    "bowling_team": "Chennai Super Kings",
+    "city": "Mumbai",
+    "target": 180,
+    "score": 170,
+    "wickets_fallen": 4,
+    "balls_left": 12,
+    "runs_left": 10,
+    "model_prob": 0.9704128041219566
+  },
+  {
+    "label": "Early: MI 10/0 after 1 over, target 180, Mumbai",
+    "batting_team": "Mumbai Indians",
+    "bowling_team": "Chennai Super Kings",
+    "city": "Mumbai",
+    "target": 180,
+    "score": 10,
+    "wickets_fallen": 0,
+    "balls_left": 114,
+    "runs_left": 170,
+    "model_prob": 0.6499115285023047
+  }
+]

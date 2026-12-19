@@ -1,0 +1,92 @@
+import modelJson from "./model.json";
+
+/**
+ * Pure TypeScript copy of the trained sklearn pipeline:
+ *   ColumnTransformer[OneHotEncoder(handle_unknown="ignore") on batting_team, bowling_team, city
+ *                     + StandardScaler on the 6 numeric features] -> LogisticRegression
+ * The weights live in model.json, written by scripts/export.py.
+ */
+
+export type CategoricalColumn = "batting_team" | "bowling_team" | "city";
+export type NumericColumn =
+  | "runs_left"
+  | "balls_left"
+  | "wickets_left"
+  | "target"
+  | "current_run_rate"
+  | "required_run_rate";
+
+export interface ModelParams {
+  categorical: CategoricalColumn[];
+  numeric: NumericColumn[];
+  categories: Record<CategoricalColumn, (string | null)[]>;
+  scaler: { mean: Record<NumericColumn, number>; scale: Record<NumericColumn, number> };
+  coefficients: number[];
+  intercept: number;
+}
+
+export type Features = Record<CategoricalColumn, string> & Record<NumericColumn, number>;
+
+/** The raw chase state, as a scorecard shows it. */
+export interface ChaseState {
+  batting_team: string;
+  bowling_team: string;
+  city: string;
+  target: number;
+  score: number;
+  wickets_fallen: number;
+  balls_left: number;
+}
+
+export const MODEL = modelJson as unknown as ModelParams & {
+  model: string;
+  metrics: {
+    accuracy: number;
+    log_loss: number;
+    baseline: number;
+    matches_used: number;
+    test_matches: number;
+    dataset: string;
+  };
+};
+
+/** Same feature engineering as the kit's train.py (balls counted as deliveries bowled). */
+export function toFeatures(s: ChaseState): Features {
+  const ballsBowled = 120 - s.balls_left;
+  const runsLeft = s.target - s.score;
+  return {
+    batting_team: s.batting_team,
+    bowling_team: s.bowling_team,
+    city: s.city,
+    runs_left: runsLeft,
+    balls_left: s.balls_left,
+    wickets_left: 10 - s.wickets_fallen,
+    target: s.target,
+    current_run_rate: s.score / (ballsBowled / 6),
+    required_run_rate: runsLeft / (s.balls_left / 6),
+  };
+}
+
+/** Probability (0-1) that the chasing team wins. */
+export function predictProba(features: Features, params: ModelParams = MODEL): number {
+  let z = params.intercept;
+  let i = 0;
+  for (const col of params.categorical) {
+    const cats = params.categories[col];
+    for (const cat of cats) {
+      // One-hot; an unseen category matches nothing, so all its columns stay 0.
+      if (cat === features[col]) z += params.coefficients[i];
+      i++;
+    }
+  }
+  for (const col of params.numeric) {
+    const x = (features[col] - params.scaler.mean[col]) / params.scaler.scale[col];
+    z += x * params.coefficients[i];
+    i++;
+  }
+  return 1 / (1 + Math.exp(-z));
+}
+
+export function winProbability(s: ChaseState): number {
+  return predictProba(toFeatures(s));
+}
