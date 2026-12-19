@@ -512,8 +512,13 @@ a {
   color: var(--red);
   background: var(--red-bg);
 }
-.stamp.raised {
-  top: -42px;
+.stamp.win.raised {
+  right: 84px;
+  top: -18px;
+}
+.stamp.loss.raised {
+  left: 84px;
+  top: -18px;
 }
 .ends {
   display: flex;
@@ -949,8 +954,13 @@ a {
     font-size: 19px;
     top: -2px;
   }
-  .stamp.raised {
-    top: -38px;
+  .stamp.win.raised {
+    right: 68px;
+    top: -16px;
+  }
+  .stamp.loss.raised {
+    left: 68px;
+    top: -16px;
   }
   .stamp.win {
     right: 0;
