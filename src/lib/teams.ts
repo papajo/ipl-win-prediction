@@ -16,6 +16,11 @@ export const TEAM_CODES: Record<string, string> = {
   // The dataset spells this franchise both ways.
   "Rising Pune Supergiant": "RPS",
   "Rising Pune Supergiants": "RPS",
+  // Modern IPL franchise names (post-2019; not in the 2008-2019 training categories).
+  "Gujarat Titans": "GT",
+  "Lucknow Super Giants": "LSG",
+  "Punjab Kings": "PBKS",
+  "Royal Challengers Bengaluru": "RCB",
 };
 
 export function teamCode(name: string): string {

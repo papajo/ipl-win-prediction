@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { use, useCallback, useEffect, useRef, useState } from "react";
 import { browser } from "react-dom";
 import {
@@ -135,6 +136,7 @@ export default function Game() {
           <b>beat</b> the model
         </div>
         <nav className="nav" aria-label="Sections">
+          <Link href="/live">Live Check</Link>
           <a href="#how">How to play</a>
           <a href="#standings">
             Leaderboard<span className="soon">soon</span>
@@ -295,7 +297,9 @@ function RoundMetaPhone({ stats }: { stats: Stats }) {
         Best <b className="mono">{stats.best === null ? "–" : `${stats.best}/10`}</b>
       </span>
       <span>
-        Leaderboard <b className="muted">soon</b>
+        <Link href="/live" className="live-phone-link">
+          Live Check →
+        </Link>
       </span>
     </div>
   );

@@ -28,6 +28,13 @@ Open [http://localhost:3000](http://localhost:3000).
 | `npm run typecheck` | Run TypeScript type checking (`tsc --noEmit`) |
 | `npm test` | Run Vitest unit and parity tests (`vitest run`) |
 
+## Live Check (`/live`)
+
+Want to check a live IPL chase during the season? Open **`/live`**:
+
+- **Manual Live Check (default, zero API keys):** enter any 2nd-innings chase (`batting`, `bowling`, `city`, `target`, `score`, `wickets`, `overs`) to get the model's instant win %. Post-2019 teams (`GT`, `LSG`, `PBKS`, `RCB`) are supported and flagged as unseen baseline categories since the model trained on 2008–2019 data.
+- **Optional live feed (`/api/live`):** set `CRICKETDATA_API_KEY` in `.env.local` to pull live T20/IPL matches from [CricketData.org](https://cricketdata.org/). Because the free tier allows **100 hits/day**, responses are cached server-side for **3 minutes**. When no key is set, `/api/live` returns `{ configured: false }` and the manual calculator stays fully usable.
+
 ## Regenerating the model & scenarios JSON
 
 The raw CSVs, pickle model, and run-kit zip are kept **outside** this repository. Only the small exported JSON files live in `src/lib/`.
